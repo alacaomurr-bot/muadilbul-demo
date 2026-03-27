@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>muadilbul.com — Ahşap Desen Muadil Bulma</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+
+nav{background:#1a1208;border-bottom:1px solid #3a2a14;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.logo{font-size:1.1rem;font-weight:800;color:#d4a756}
+.logo span{color:#64748b}
+.nav-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav-badge{font-size:0.7rem;background:#d4a75620;color:#d4a756;border:1px solid #d4a75640;padding:3px 10px;border-radius:999px}
+.api-status{font-size:0.68rem;padding:3px 10px;border-radius:999px;border:1px solid #334155;color:#64748b}
+.api-status.live{border-color:#22c55e40;color:#22c55e;background:#22c55e10}
+
+.container{max-width:1140px;margin:0 auto;padding:26px 20px}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{font-size:1.7rem;font-weight:800;color:#f1f5f9;margin-bottom:6px}
+.hero p{color:#64748b;font-size:0.86rem}
+
+.card{background:#1a1208;border:1px solid #3a2a14;border-radius:14px;padding:22px;margin-bottom:16px}
+.card-title{font-size:0.7rem;font-weight:700;color:#8a6a3a;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* TABS */
+.input-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab-btn{padding:8px 16px;border-radius:8px;border:1px solid #3a2a14;background:#0f0a04;color:#8a6a3a;font-size:0.78rem;cursor:pointer;transition:all .2s}
+.tab-btn.active{border-color:#d4a756;background:#d4a75615;color:#d4a756}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* FORM */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+label{font-size:0.68rem;color:#8a6a3a;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+input[type=text],select,input[type=number]{background:#0f0a04;border:1px solid #3a2a14;border-radius:8px;padding:9px 11px;color:#f1f5f9;font-size:0.82rem;outline:none;transition:border .2s;width:100%}
+input[type=text]:focus,select:focus{border-color:#d4a756}
+input[type=color]{background:#0f0a04;border:1px solid #3a2a14;border-radius:8px;padding:4px 6px;height:40px;cursor:pointer;width:100%}
+.btn{padding:9px 20px;border-radius:8px;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-primary{background:#d4a756;color:#0f0a04}
+.btn-primary:hover{background:#e8b96a}
+.btn-sm{padding:6px 14px;font-size:0.75rem}
+
+/* PREVIEW ROW */
+.preview-row{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px;background:#0f0a04;border-radius:10px;border:1px solid #3a2a14;flex-wrap:wrap}
+.swatch-pair{display:flex;gap:8px;flex-shrink:0}
+.swatch-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.swatch{width:46px;height:46px;border-radius:8px;border:2px solid #3a2a14;position:relative;overflow:hidden;flex-shrink:0}
+.grain-overlay{position:absolute;inset:0;background-image:repeating-linear-gradient(100deg,transparent,transparent 5px,rgba(0,0,0,.25) 6px,transparent 7px);pointer-events:none}
+.swatch-lbl{font-size:0.56rem;color:#64748b;text-align:center}
+.prev-info{font-size:0.75rem;color:#8a6a3a;line-height:1.85;flex:1;min-width:160px}
+.prev-info strong{color:#f1f5f9}
+
+/* DROP ZONE */
+.dz{border:2px dashed #3a2a14;border-radius:10px;padding:0;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.dz:hover,.dz.drag{border-color:#d4a756;background:#d4a75608}
+.dz-inner{padding:30px 20px;pointer-events:none}
+.dz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:2rem;margin-bottom:8px}
+.dz p{font-size:0.78rem;color:#64748b}
+.dz p span{color:#d4a756}
+.dz-hint{font-size:0.67rem;color:#3a2a14;margin-top:4px}
+#img-preview-el{max-height:120px;border-radius:8px;margin-top:12px;display:none;max-width:100%}
+
+/* CATALOG SOURCE SELECTOR */
+.source-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.source-btn{padding:6px 14px;border-radius:8px;border:1px solid #3a2a14;background:#0f0a04;color:#64748b;font-size:0.75rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.source-btn.on{border-color:#d4a756;background:#d4a75615;color:#d4a756}
+.source-btn .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.source-count{font-size:0.6rem;background:#3a2a14;color:#8a6a3a;padding:1px 5px;border-radius:999px;margin-left:3px}
+
+/* FILTER / SORT */
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.chip{font-size:0.7rem;padding:5px 11px;border-radius:999px;border:1px solid #3a2a14;background:#0f0a04;color:#8a6a3a;cursor:pointer;transition:all .2s}
+.chip.on{border-color:#d4a756;background:#d4a75615;color:#d4a756}
+.chip.sp.on{border-color:#a3c46a;background:#a3c46a15;color:#a3c46a}
+.sort-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.sort-btn{font-size:0.7rem;padding:5px 11px;border-radius:6px;border:1px solid #3a2a14;background:#0f0a04;color:#64748b;cursor:pointer}
+.sort-btn.active{border-color:#d4a756;color:#d4a756;background:#d4a75610}
+
+/* RESULTS */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.results-count{font-size:0.73rem;color:#64748b}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px}
+
+/* RESULT CARD */
+.result-card{background:#0f0a04;border:1px solid #3a2a14;border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s}
+.result-card:hover{border-color:#d4a756;transform:translateY(-2px);box-shadow:0 4px 20px #d4a75620}
+.result-card.selected{border-color:#a3c46a;box-shadow:0 0 0 2px #a3c46a30}
+.wood-thumb{height:96px;width:100%;position:relative;overflow:hidden}
+.wood-thumb .grain-overlay{opacity:.22}
+.brand-ribbon{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:6px 8px;font-size:0.64rem;color:#d4a756cc;font-weight:700}
+.rc-body{padding:11px}
+.match-badge{font-size:0.67rem;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:5px}
+.hi{background:#a3c46a20;color:#a3c46a;border:1px solid #a3c46a40}
+.mi{background:#d4a75620;color:#d4a756;border:1px solid #d4a75640}
+.lo{background:#ef444420;color:#ef4444;border:1px solid #ef444440}
+.rc-brand{font-size:0.67rem;color:#64748b}
+.rc-name{font-size:0.84rem;font-weight:700;color:#f1f5f9;margin:2px 0}
+.rc-meta{font-size:0.67rem;color:#8a6a3a;margin-bottom:5px}
+.hex-row{display:flex;gap:5px;align-items:center;margin-bottom:7px}
+.mini-sw{width:16px;height:16px;border-radius:3px;border:1px solid #3a2a14;flex-shrink:0}
+.hex-txt{font-size:0.63rem;color:#475569;font-family:monospace}
+.bar-group{display:flex;flex-direction:column;gap:3px}
+.bar-row{display:flex;align-items:center;gap:5px}
+.bar-lbl{font-size:0.58rem;color:#64748b;width:34px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;background:#1a1208;border-radius:999px;height:3px}
+.bar-fill{height:3px;border-radius:999px}
+.bar-val{font-size:0.58rem;color:#8a6a3a;min-width:28px}
+
+/* SELLER PANEL */
+#seller-panel{display:none}
+.sel-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sel-sw{width:44px;height:44px;border-radius:8px;overflow:hidden;position:relative;flex-shrink:0;border:1px solid #3a2a14}
+.seller-list{display:flex;flex-direction:column;gap:9px}
+.seller-row{background:#0f0a04;border:1px solid #3a2a14;border-radius:10px;padding:12px;display:flex;align-items:center;gap:11px;transition:border .2s}
+.seller-row:hover{border-color:#3a2a14dd}
+.s-avatar{width:36px;height:36px;border-radius:7px;background:#1a1208;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.s-info{flex:1;font-size:0.7rem;color:#64748b;line-height:1.7}
+.s-name{font-size:0.84rem;font-weight:700;color:#f1f5f9}
+.prem{font-size:0.59rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#d4a75620;color:#d4a756;border:1px solid #d4a75640}
+.stars{color:#d4a756;font-size:0.68rem}
+.s-btns{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.s-btn{font-size:0.67rem;padding:4px 10px;border-radius:5px;border:1px solid #3a2a14;background:#1a1208;color:#8a6a3a;cursor:pointer;text-align:center;text-decoration:none;white-space:nowrap}
+.s-btn:hover{border-color:#d4a756;color:#d4a756}
+
+/* LEGEND */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #3a2a14}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:0.67rem;color:#64748b}
+.leg-dot{width:7px;height:7px;border-radius:50%}
+
+/* INFO BOX */
+.info-box{background:#0f0a04;border:1px solid #334155;border-radius:10px;padding:14px 16px;font-size:0.75rem;color:#64748b;line-height:1.7;margin-bottom:14px}
+.info-box strong{color:#d4a756}
+
+/* EMPTY / SPINNER */
+.empty{text-align:center;padding:40px;color:#3a2a14;font-size:0.84rem}
+.spinner{display:inline-block;width:17px;height:17px;border:2px solid #3a2a14;border-top-color:#d4a756;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#toast{position:fixed;bottom:20px;right:20px;background:#1a1208;border:1px solid #3a2a14;border-radius:10px;padding:10px 17px;font-size:0.77rem;color:#f1f5f9;transform:translateY(60px);opacity:0;transition:all .3s;z-index:9999;max-width:280px}
+#toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:600px){.row{flex-direction:column}.results-grid{grid-template-columns:1fr 1fr}.source-bar{gap:5px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">muadilbul<span>.com</span></div>
+  <div class="nav-right">
+    <div class="api-status" id="api-status">● Yerel Katalog</div>
+    <div class="nav-badge">Ahşap Desen Demo</div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <h1>Ahşap Desen Muadili Bul</h1>
+    <p>Kastamonu · Yıldız Entegre · Egger · Kronospan · Pfleiderer — CIEDE2000 algoritması</p>
+  </div>
+
+  <!-- ── INPUT CARD ── -->
+  <div class="card">
+    <div class="card-title">Renk / Desen Girişi</div>
+    <div class="input-tabs">
+      <button class="tab-btn active" onclick="switchTab('hex')">🎨 Renk Seç</button>
+      <button class="tab-btn" onclick="switchTab('rgb')">🔢 RGB</button>
+      <button class="tab-btn" onclick="switchTab('image')">📷 Fotoğraf Yükle</button>
+      <button class="tab-btn" onclick="switchTab('brand')">🏷️ Marka / Model</button>
+    </div>
+
+    <!-- HEX -->
+    <div class="tab-panel active" id="tab-hex">
+      <div class="row">
+        <div class="field" style="max-width:150px"><label>Renk Seçici</label><input type="color" id="cpicker" value="#A07848" oninput="onPicker(this.value)"></div>
+        <div class="field"><label>HEX Kodu</label><input type="text" id="hexin" value="#A07848" placeholder="#RRGGBB" oninput="onHexTyped(this.value)" maxlength="7"></div>
+        <div class="field" style="max-width:160px"><label>Malzeme</label><select id="mat-hex"><option value="">Tümü</option><option value="suntalam">Suntalam</option><option value="mdf_laminat">MDF Laminat</option></select></div>
+        <button class="btn btn-primary" onclick="runSearch('hex')">Ara</button>
+      </div>
+      <div class="preview-row">
+        <div class="swatch-pair">
+          <div class="swatch-col"><div class="swatch" id="hexsw"><div class="grain-overlay"></div></div><div class="swatch-lbl">Zemin</div></div>
+          <div class="swatch-col"><div class="swatch" id="hexsw-grain"></div><div class="swatch-lbl">Tahmini Damar</div></div>
+        </div>
+        <div class="prev-info">HEX: <strong id="hex-d">#A07848</strong><br>RGB: <span id="rgb-d">160, 120, 72</span><br>L*a*b*: <span id="lab-d">—</span></div>
+      </div>
+    </div>
+
+    <!-- RGB -->
+    <div class="tab-panel" id="tab-rgb">
+      <div class="row">
+        <div class="field"><label>R (0–255)</label><input type="text" id="rin" value="160" placeholder="0–255"></div>
+        <div class="field"><label>G (0–255)</label><input type="text" id="gin" value="120" placeholder="0–255"></div>
+        <div class="field"><label>B (0–255)</label><input type="text" id="bin" value="72"  placeholder="0–255"></div>
+        <div class="field" style="max-width:150px"><label>Malzeme</label><select id="mat-rgb"><option value="">Tümü</option><option value="suntalam">Suntalam</option><option value="mdf_laminat">MDF Laminat</option></select></div>
+        <button class="btn btn-primary" onclick="runSearch('rgb')">Ara</button>
+      </div>
+    </div>
+
+    <!-- IMAGE -->
+    <div class="tab-panel" id="tab-image">
+      <div class="dz" id="dropzone">
+        <input type="file" accept="image/*" id="file-input">
+        <div class="dz-inner">
+          <div class="dz-icon">🪵</div>
+          <p>Ahşap yüzey fotoğrafını <span>tıkla veya sürükle</span></p>
+          <p class="dz-hint">PNG · JPG · WEBP — zemin ve damar rengi otomatik çıkarılır</p>
+          <img id="img-preview-el" alt="önizleme">
+        </div>
+      </div>
+      <div class="preview-row" id="img-result-row" style="display:none">
+        <div class="swatch-pair">
+          <div class="swatch-col"><div class="swatch" id="img-base-sw"><div class="grain-overlay"></div></div><div class="swatch-lbl">Zemin</div></div>
+          <div class="swatch-col"><div class="swatch" id="img-grain-sw"></div><div class="swatch-lbl">Damar</div></div>
+        </div>
+        <div class="prev-info" id="img-color-info">—</div>
+        <button class="btn btn-primary btn-sm" id="img-search-btn" onclick="runSearch('image')" style="flex-shrink:0">Bu Renk ile Ara</button>
+      </div>
+    </div>
+
+    <!-- BRAND -->
+    <div class="tab-panel" id="tab-brand">
+      <div class="row">
+        <div class="field"><label>Marka</label>
+          <select id="brand-sel" onchange="populateModels()">
+            <option value="">Marka Seç</option>
+            <option>Kastamonu</option><option>Yıldız Entegre</option><option>Egger</option><option>Kronospan</option><option>Pfleiderer</option>
+          </select>
+        </div>
+        <div class="field"><label>Model / Kod</label><select id="model-sel" onchange="onModelChange()"><option value="">— Önce marka seç —</option></select></div>
+        <div class="field" style="max-width:150px"><label>Malzeme</label><select id="mat-brand"><option value="">Tümü</option><option value="suntalam">Suntalam</option><option value="mdf_laminat">MDF Laminat</option></select></div>
+        <button class="btn btn-primary" onclick="runSearch('brand')">Muadil Bul</button>
+      </div>
+      <div class="preview-row" id="brand-prev" style="display:none">
+        <div class="swatch-pair">
+          <div class="swatch-col"><div class="swatch" id="bp-base"><div class="grain-overlay"></div></div><div class="swatch-lbl">Zemin</div></div>
+          <div class="swatch-col"><div class="swatch" id="bp-grain"></div><div class="swatch-lbl">Damar</div></div>
+        </div>
+        <div class="prev-info"><strong id="bp-name">—</strong><br><span id="bp-meta" style="color:#64748b;font-size:0.72rem"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KATALOG KAYNAĞI ── -->
+  <div class="card">
+    <div class="card-title">
+      Katalog Kaynakları
+      <span style="font-size:0.65rem;color:#64748b;font-weight:400;text-transform:none;letter-spacing:0">— gerçek entegrasyonda backend API gerekir</span>
+    </div>
+    <div class="info-box">
+      <strong>Üretici Entegrasyonu Hakkında:</strong> Tarayıcı, CORS güvenlik politikası nedeniyle doğrudan başka sitelere bağlanamaz.
+      Gerçek projede <strong>scraper.py</strong> (backend) üretici sitelerini çeker ve <code style="background:#1a1208;padding:1px 4px;border-radius:3px">/api/products</code> endpoint'i üzerinden servise açar.
+      Aşağıdaki kaynaklar simüle edilmiş katalog verisidir. Backend kurulduğunda "Canlı API" butonu yeşile döner.
+    </div>
+    <div class="source-bar" id="source-bar">
+      <span style="font-size:0.68rem;color:#3a2a14">Kaynaklar:</span>
+      <button class="source-btn on" onclick="toggleSource(this,'all')"><span class="dot"></span>Tümü<span class="source-count" id="sc-all">0</span></button>
+      <button class="source-btn on" onclick="toggleSource(this,'Kastamonu')"><span class="dot"></span>Kastamonu<span class="source-count" id="sc-Kastamonu">0</span></button>
+      <button class="source-btn on" onclick="toggleSource(this,'Yıldız Entegre')"><span class="dot"></span>Yıldız Entegre<span class="source-count" id="sc-Yıldız Entegre">0</span></button>
+      <button class="source-btn on" onclick="toggleSource(this,'Egger')"><span class="dot"></span>Egger<span class="source-count" id="sc-Egger">0</span></button>
+      <button class="source-btn on" onclick="toggleSource(this,'Kronospan')"><span class="dot"></span>Kronospan<span class="source-count" id="sc-Kronospan">0</span></button>
+      <button class="source-btn on" onclick="toggleSource(this,'Pfleiderer')"><span class="dot"></span>Pfleiderer<span class="source-count" id="sc-Pfleiderer">0</span></button>
+      <button class="source-btn" onclick="tryLiveApi()" id="api-btn" style="margin-left:auto;border-color:#334155">🌐 Canlı API Dene</button>
+    </div>
+  </div>
+
+  <!-- ── RESULTS CARD ── -->
+  <div class="card" id="results-card" style="display:none">
+    <div class="results-header">
+      <div class="card-title" style="margin:0">Eşleşen Ahşap Desenleri</div>
+      <div class="results-count" id="res-count"></div>
+    </div>
+
+    <div class="filter-bar">
+      <span style="font-size:0.67rem;color:#3a2a14">Malzeme:</span>
+      <div class="chip on" onclick="setF('mat','',this)">Tümü</div>
+      <div class="chip" onclick="setF('mat','suntalam',this)">Suntalam</div>
+      <div class="chip" onclick="setF('mat','mdf_laminat',this)">MDF Laminat</div>
+    </div>
+    <div class="filter-bar">
+      <span style="font-size:0.67rem;color:#3a2a14">Tür:</span>
+      <div class="chip sp on" onclick="setF('sp','',this)">Tümü</div>
+      <div class="chip sp" onclick="setF('sp','meşe',this)">🌳 Meşe</div>
+      <div class="chip sp" onclick="setF('sp','ceviz',this)">🟤 Ceviz</div>
+      <div class="chip sp" onclick="setF('sp','kiraz',this)">🍒 Kiraz</div>
+      <div class="chip sp" onclick="setF('sp','akçaağaç',this)">🍁 Akçaağaç</div>
+      <div class="chip sp" onclick="setF('sp','gürgen',this)">🪵 Gürgen</div>
+      <div class="chip sp" onclick="setF('sp','kavak',this)">⬜ Kavak</div>
+    </div>
+    <div class="filter-bar">
+      <span style="font-size:0.67rem;color:#3a2a14">Ton:</span>
+      <div class="chip on" onclick="setF('tone','',this)">Tümü</div>
+      <div class="chip" onclick="setF('tone','açık',this)">☀️ Açık</div>
+      <div class="chip" onclick="setF('tone','orta',this)">🌤️ Orta</div>
+      <div class="chip" onclick="setF('tone','koyu',this)">🌑 Koyu</div>
+    </div>
+    <div class="sort-row">
+      <span style="font-size:0.67rem;color:#3a2a14">Sırala:</span>
+      <button class="sort-btn active" onclick="doSort('combined',this)">Kombine %</button>
+      <button class="sort-btn" onclick="doSort('color',this)">Renk %</button>
+      <button class="sort-btn" onclick="doSort('brand',this)">Marka</button>
+      <button class="sort-btn" onclick="doSort('de',this)">ΔE</button>
+    </div>
+
+    <div class="results-grid" id="res-grid"></div>
+
+    <div class="legend">
+      <span style="font-size:0.67rem;color:#3a2a14;margin-right:4px">ΔE:</span>
+      <div class="leg-item"><div class="leg-dot" style="background:#a3c46a"></div>&lt;2 Fark yok</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#d4a756"></div>2–5 Az fark</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>5–10 Belirgin</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>&gt;10 Farklı</div>
+      <div class="leg-item" style="margin-left:auto">Skor = 70% zemin + 30% damar · CIEDE2000</div>
+    </div>
+  </div>
+
+  <!-- ── SELLER PANEL ── -->
+  <div class="card" id="seller-panel">
+    <div class="card-title">Bu Ürünü Satan Firmalar</div>
+    <div class="sel-hdr">
+      <div class="sel-sw" id="sel-sw"><div class="grain-overlay"></div></div>
+      <div>
+        <div style="font-size:0.98rem;font-weight:700;color:#f1f5f9" id="sel-name"></div>
+        <div style="font-size:0.72rem;color:#8a6a3a" id="sel-sub"></div>
+      </div>
+    </div>
+    <div class="filter-bar" style="margin-bottom:12px">
+      <span style="font-size:0.67rem;color:#3a2a14">Bölge:</span>
+      <div class="chip on" onclick="setCityF(this,'')">Tümü</div>
+      <div class="chip" onclick="setCityF(this,'İstanbul')">İstanbul</div>
+      <div class="chip" onclick="setCityF(this,'Ankara')">Ankara</div>
+      <div class="chip" onclick="setCityF(this,'İzmir')">İzmir</div>
+      <div class="chip" onclick="setCityF(this,'Bursa')">Bursa</div>
+    </div>
+    <div class="seller-list" id="seller-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  VERİTABANI  —  tüm üreticiler dahil
+// ══════════════════════════════════════════════════════════════
+const CATALOG = [
+  // Kastamonu
+  {id:101,brand:"Kastamonu",     code:"K313",       name:"Krem Meşe",           base:"#C8A870",grain:"#A08050",tone:"açık",species:"meşe",     surface:"matt",     material:"mdf_laminat"},
+  {id:102,brand:"Kastamonu",     code:"K501",       name:"Amerikan Cevizi",     base:"#7A4E30",grain:"#4A2E10",tone:"koyu",species:"ceviz",    surface:"parlak",   material:"mdf_laminat"},
+  {id:103,brand:"Kastamonu",     code:"K605",       name:"İtalyan Kirazı",      base:"#983C28",grain:"#681808",tone:"koyu",species:"kiraz",    surface:"parlak",   material:"mdf_laminat"},
+  {id:104,brand:"Kastamonu",     code:"K420",       name:"Avrupa Gürgeni",      base:"#C0A060",grain:"#A08040",tone:"orta",species:"gürgen",   surface:"matt",     material:"mdf_laminat"},
+  {id:105,brand:"Kastamonu",     code:"K700",       name:"Siyah Ceviz",         base:"#282018",grain:"#100800",tone:"koyu",species:"ceviz",    surface:"parlak",   material:"mdf_laminat"},
+  {id:106,brand:"Kastamonu",     code:"K200",       name:"Beyaz Kavak",         base:"#F5F5F0",grain:"#E0E0D8",tone:"açık",species:"kavak",    surface:"pürüzsüz", material:"mdf_laminat"},
+  {id:107,brand:"Kastamonu",     code:"K315",       name:"Altın Meşe",          base:"#D4A040",grain:"#A87820",tone:"orta",species:"meşe",     surface:"dokulu",   material:"mdf_laminat"},
+  // Yıldız Entegre
+  {id:201,brand:"Yıldız Entegre",code:"YE-M01",     name:"Meşe Natural",        base:"#B08858",grain:"#8A6838",tone:"orta",species:"meşe",     surface:"dokulu",   material:"suntalam"},
+  {id:202,brand:"Yıldız Entegre",code:"YE-M02",     name:"Gri Meşe",            base:"#8A8070",grain:"#6A6050",tone:"orta",species:"meşe",     surface:"matt",     material:"suntalam"},
+  {id:203,brand:"Yıldız Entegre",code:"YE-C01",     name:"Ceviz Kahve",         base:"#6A4028",grain:"#3A1808",tone:"koyu",species:"ceviz",    surface:"matt",     material:"suntalam"},
+  {id:204,brand:"Yıldız Entegre",code:"YE-A01",     name:"Akçaağaç Açık",       base:"#E0C898",grain:"#C0A878",tone:"açık",species:"akçaağaç", surface:"pürüzsüz", material:"suntalam"},
+  {id:205,brand:"Yıldız Entegre",code:"YE-G01",     name:"Doğal Gürgen",        base:"#C8A868",grain:"#A88848",tone:"orta",species:"gürgen",   surface:"dokulu",   material:"suntalam"},
+  {id:206,brand:"Yıldız Entegre",code:"YE-K01",     name:"Karbon Meşe",         base:"#302820",grain:"#181008",tone:"koyu",species:"meşe",     surface:"matt",     material:"suntalam"},
+  // Egger
+  {id:301,brand:"Egger",         code:"H3309 ST28", name:"Bardolino Meşe",      base:"#A07850",grain:"#7A5830",tone:"orta",species:"meşe",     surface:"dokulu",   material:"suntalam"},
+  {id:302,brand:"Egger",         code:"H3331 ST10", name:"Doğal Meşe",          base:"#B08858",grain:"#8A6838",tone:"orta",species:"meşe",     surface:"matt",     material:"suntalam"},
+  {id:303,brand:"Egger",         code:"H3702 ST10", name:"Gri Vintage Meşe",    base:"#8A8070",grain:"#6A6050",tone:"orta",species:"meşe",     surface:"matt",     material:"suntalam"},
+  {id:304,brand:"Egger",         code:"H3734 ST9",  name:"Nussbaum Ceviz",      base:"#6A4028",grain:"#3A1808",tone:"koyu",species:"ceviz",    surface:"matt",     material:"suntalam"},
+  {id:305,brand:"Egger",         code:"H1408 ST22", name:"Akçaağaç Açık",       base:"#E0C898",grain:"#C0A878",tone:"açık",species:"akçaağaç", surface:"matt",     material:"suntalam"},
+  {id:306,brand:"Egger",         code:"H1236 ST37", name:"Karbon Meşe",         base:"#302820",grain:"#181008",tone:"koyu",species:"meşe",     surface:"matt",     material:"suntalam"},
+  {id:307,brand:"Egger",         code:"H1180 ST37", name:"Buz Meşe",            base:"#D0C8B0",grain:"#B0A890",tone:"açık",species:"meşe",     surface:"matt",     material:"suntalam"},
+  {id:308,brand:"Egger",         code:"H1700 ST9",  name:"Kiraz Klasik",        base:"#A05040",grain:"#702818",tone:"orta",species:"kiraz",    surface:"parlak",   material:"suntalam"},
+  // Kronospan
+  {id:401,brand:"Kronospan",     code:"8003",       name:"Sonoma Meşe",         base:"#B89060",grain:"#906840",tone:"orta",species:"meşe",     surface:"dokulu",   material:"mdf_laminat"},
+  {id:402,brand:"Kronospan",     code:"8027",       name:"Himalaya Ceviz",      base:"#704530",grain:"#402510",tone:"koyu",species:"ceviz",    surface:"dokulu",   material:"mdf_laminat"},
+  {id:403,brand:"Kronospan",     code:"8626",       name:"Kanada Akçaağaç",     base:"#D8BC88",grain:"#B89868",tone:"açık",species:"akçaağaç", surface:"pürüzsüz", material:"mdf_laminat"},
+  {id:404,brand:"Kronospan",     code:"8101",       name:"Nordic Beyaz Ahşap",  base:"#E8E0C8",grain:"#C8C0A8",tone:"açık",species:"kavak",    surface:"pürüzsüz", material:"mdf_laminat"},
+  {id:405,brand:"Kronospan",     code:"8512",       name:"Koyu Ceviz",          base:"#5C3520",grain:"#301508",tone:"koyu",species:"ceviz",    surface:"matt",     material:"mdf_laminat"},
+  // Pfleiderer
+  {id:501,brand:"Pfleiderer",    code:"R43026",     name:"Craft Meşe",          base:"#C0A070",grain:"#987848",tone:"orta",species:"meşe",     surface:"dokulu",   material:"suntalam"},
+  {id:502,brand:"Pfleiderer",    code:"R45022",     name:"Dark Walnut",         base:"#5C3520",grain:"#301508",tone:"koyu",species:"ceviz",    surface:"matt",     material:"suntalam"},
+  {id:503,brand:"Pfleiderer",    code:"R30128",     name:"Maple Natural",       base:"#DCB87A",grain:"#BC9858",tone:"açık",species:"akçaağaç", surface:"matt",     material:"suntalam"},
+];
+
+const SELLERS = [
+  {name:"Ahmet Levha Ltd.",     city:"İstanbul",dist:"Bağcılar", phone:"0212 555 00 11",email:"info@ahmetlevha.com",    stars:4.8,reviews:142,premium:true, e:"🏢"},
+  {name:"Mobilya Malzeme A.Ş.",city:"İstanbul",dist:"Ümraniye",  phone:"0216 333 44 55",email:"satis@mobilyamalzeme.com",stars:4.3,reviews:89, premium:false,e:"🏪"},
+  {name:"Ankara Panel Tic.",    city:"Ankara",  dist:"Ostim",     phone:"0312 444 77 88",email:"bilgi@ankarapanel.com",  stars:4.6,reviews:210,premium:true, e:"🏭"},
+  {name:"İzmir Yapı Market",   city:"İzmir",   dist:"Bornova",   phone:"0232 222 11 00",email:"izmir@yapipanel.com",    stars:4.1,reviews:55, premium:false,e:"🏪"},
+  {name:"Bursa Levha Merkezi", city:"Bursa",   dist:"Nilüfer",   phone:"0224 888 22 33",email:"bursa@levha.com",        stars:4.5,reviews:98, premium:false,e:"🏢"},
+];
+
+// ══════════════════════════════════════════════════════════════
+//  RENK MATEMATİĞİ
+// ══════════════════════════════════════════════════════════════
+const h2r = h => { h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)) };
+const r2h = (r,g,b) => '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+const lin = v => { const c=v/255; return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4) };
+
+function r2lab(r,g,b){
+  const[rl,gl,bl]=[lin(r),lin(g),lin(b)];
+  const X=rl*0.4124564+gl*0.3575761+bl*0.1804375;
+  const Y=rl*0.2126729+gl*0.7151522+bl*0.0721750;
+  const Z=rl*0.0193339+gl*0.1191920+bl*0.9503041;
+  const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;
+  const[fx,fy,fz]=[f(X/0.95047),f(Y/1.0),f(Z/1.08883)];
+  return[116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+}
+
+function ciede2000(l1,l2){
+  const[L1,a1,b1]=l1,[L2,a2,b2]=l2;
+  const C1=Math.sqrt(a1**2+b1**2),C2=Math.sqrt(a2**2+b2**2),Ca=(C1+C2)/2,C7=Ca**7;
+  const G=0.5*(1-Math.sqrt(C7/(C7+25**7)));
+  const[a1p,a2p]=[a1*(1+G),a2*(1+G)];
+  const[C1p,C2p]=[Math.sqrt(a1p**2+b1**2),Math.sqrt(a2p**2+b2**2)];
+  const hp=(ap,bp)=>{if(!ap&&!bp)return 0;const h=Math.atan2(bp,ap)*180/Math.PI;return h<0?h+360:h};
+  const[h1p,h2p]=[hp(a1p,b1),hp(a2p,b2)];
+  const dLp=L2-L1,dCp=C2p-C1p;
+  let dhp=0;
+  if(C1p*C2p){dhp=Math.abs(h2p-h1p)<=180?h2p-h1p:h2p-h1p>180?h2p-h1p-360:h2p-h1p+360}
+  const dHp=2*Math.sqrt(C1p*C2p)*Math.sin(dhp/2*Math.PI/180);
+  const Lpa=(L1+L2)/2,Cpa=(C1p+C2p)/2;
+  let hpa=h1p+h2p;
+  if(C1p*C2p){hpa=Math.abs(h1p-h2p)<=180?(h1p+h2p)/2:h1p+h2p<360?(h1p+h2p+360)/2:(h1p+h2p-360)/2}
+  const d=Math.PI/180;
+  const T=1-0.17*Math.cos((hpa-30)*d)+0.24*Math.cos(2*hpa*d)+0.32*Math.cos((3*hpa+6)*d)-0.20*Math.cos((4*hpa-63)*d);
+  const SL=1+0.015*(Lpa-50)**2/Math.sqrt(20+(Lpa-50)**2);
+  const SC=1+0.045*Cpa,SH=1+0.015*Cpa*T;
+  const Cp7=Cpa**7,RC=2*Math.sqrt(Cp7/(Cp7+25**7)),dt=30*Math.exp(-((hpa-275)/25)**2);
+  const RT=-Math.sin(2*dt*d)*RC;
+  return Math.sqrt((dLp/SL)**2+(dCp/SC)**2+(dHp/SH)**2+RT*(dCp/SC)*(dHp/SH));
+}
+
+function woodDE(rgb, p){
+  const iL=r2lab(...rgb);
+  return 0.70*ciede2000(iL,r2lab(...h2r(p.base)))+0.30*ciede2000(iL,r2lab(...h2r(p.grain)));
+}
+const dePct=(de,mx=80)=>Math.max(0,Math.round((1-de/mx)*1000)/10);
+
+// tahmini damar rengi = zemin ~%70 karanlık
+function grainFromBase(hex){
+  const[r,g,b]=h2r(hex);
+  return r2h(Math.round(r*0.72),Math.round(g*0.72),Math.round(b*0.72));
+}
+
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+let allResults=[], imgBaseRgb=null, imgGrainRgb=null;
+let fMat='', fSp='', fTone='', fBrands=new Set(), curSort='combined';
+let activeSrcBrands = new Set(CATALOG.map(p=>p.brand));
+
+// ══════════════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════════════
+function switchTab(id){
+  const ids=['hex','rgb','image','brand'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  HEX TAB
+// ══════════════════════════════════════════════════════════════
+function onPicker(v){ document.getElementById('hexin').value=v; updateHexPrev(v) }
+function onHexTyped(v){ if(/^#[0-9a-fA-F]{6}$/.test(v)){ document.getElementById('cpicker').value=v; updateHexPrev(v) } }
+function updateHexPrev(hex){
+  try{
+    const[r,g,b]=h2r(hex);
+    const grain=grainFromBase(hex);
+    document.getElementById('hexsw').style.background=hex;
+    document.getElementById('hexsw-grain').style.background=grain;
+    document.getElementById('hex-d').textContent=hex.toUpperCase();
+    document.getElementById('rgb-d').textContent=`${r}, ${g}, ${b}`;
+    const[L,a,bv]=r2lab(r,g,b);
+    document.getElementById('lab-d').textContent=`L:${L.toFixed(1)} a:${a.toFixed(1)} b:${bv.toFixed(1)}`;
+  }catch(e){}
+}
+updateHexPrev('#A07848');
+
+// ══════════════════════════════════════════════════════════════
+//  IMAGE TAB  — düzeltilmiş
+// ══════════════════════════════════════════════════════════════
+(function setupDrop(){
+  const dz  = document.getElementById('dropzone');
+  const inp = document.getElementById('file-input');
+
+  dz.addEventListener('dragover',  e=>{e.preventDefault();dz.classList.add('drag')});
+  dz.addEventListener('dragleave', ()=>dz.classList.remove('drag'));
+  dz.addEventListener('drop', e=>{
+    e.preventDefault(); dz.classList.remove('drag');
+    const f=e.dataTransfer.files[0];
+    if(f && f.type.startsWith('image/')) loadImageFile(f);
+    else toast('Lütfen bir görsel dosyası bırakın');
+  });
+  inp.addEventListener('change', ()=>{ if(inp.files[0]) loadImageFile(inp.files[0]) });
+})();
+
+function loadImageFile(file){
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const src = e.target.result;
+    const img = new Image();
+    img.onload = function(){
+      // önizleme
+      const prev = document.getElementById('img-preview-el');
+      prev.src = src;
+      prev.style.display = 'block';
+
+      // canvas renk çıkarımı
+      const canvas = document.createElement('canvas');
+      const SIZE = 100;
+      canvas.width = SIZE; canvas.height = SIZE;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, SIZE, SIZE);
+
+      const data = ctx.getImageData(0, 0, SIZE, SIZE).data;
+      let lr=0,lg=0,lb=0,lc=0, dr=0,dg=0,db=0,dc=0;
+      for(let i=0;i<data.length;i+=4){
+        if(data[i+3]<100) continue;
+        const bright=(data[i]+data[i+1]+data[i+2])/3;
+        if(bright>=100){ lr+=data[i];lg+=data[i+1];lb+=data[i+2];lc++ }
+        else            { dr+=data[i];dg+=data[i+1];db+=data[i+2];dc++ }
+      }
+
+      imgBaseRgb  = lc ? [Math.round(lr/lc),Math.round(lg/lc),Math.round(lb/lc)] : [160,120,72];
+      imgGrainRgb = dc ? [Math.round(dr/dc),Math.round(dg/dc),Math.round(db/dc)]
+                       : [Math.round(imgBaseRgb[0]*.72),Math.round(imgBaseRgb[1]*.72),Math.round(imgBaseRgb[2]*.72)];
+
+      const bHex = r2h(...imgBaseRgb);
+      const gHex = r2h(...imgGrainRgb);
+
+      document.getElementById('img-base-sw').style.background  = bHex;
+      document.getElementById('img-grain-sw').style.background = gHex;
+      document.getElementById('img-color-info').innerHTML =
+        `Zemin: <strong>${bHex}</strong> &nbsp;RGB(${imgBaseRgb.join(',')})<br>`+
+        `Damar: <strong>${gHex}</strong> &nbsp;RGB(${imgGrainRgb.join(',')})`;
+
+      document.getElementById('img-result-row').style.display = 'flex';
+      toast('Renk çıkarıldı — "Bu Renk ile Ara" butonuna tıklayın');
+    };
+    img.onerror = ()=>toast('Görsel yüklenemedi');
+    img.src = src;
+  };
+  reader.onerror = ()=>toast('Dosya okunamadı');
+  reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  BRAND TAB
+// ══════════════════════════════════════════════════════════════
+function populateModels(){
+  const brand = document.getElementById('brand-sel').value;
+  const sel   = document.getElementById('model-sel');
+  sel.innerHTML = '<option value="">Model Seç</option>';
+  document.getElementById('brand-prev').style.display='none';
+  if(!brand) return;
+  CATALOG.filter(p=>p.brand===brand).forEach(p=>{
+    sel.innerHTML += `<option value="${p.id}">${p.code} — ${p.name}</option>`;
+  });
+}
+function onModelChange(){
+  const pid = parseInt(document.getElementById('model-sel').value);
+  const p   = CATALOG.find(x=>x.id===pid);
+  const bp  = document.getElementById('brand-prev');
+  if(!p){ bp.style.display='none'; return }
+  document.getElementById('bp-base').style.background  = p.base;
+  document.getElementById('bp-grain').style.background = p.grain;
+  document.getElementById('bp-name').textContent = `${p.brand} ${p.code} — ${p.name}`;
+  document.getElementById('bp-meta').textContent = `${p.species} · ${p.tone} ton · ${p.surface} · ${p.material==='suntalam'?'Suntalam':'MDF Laminat'}`;
+  bp.style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SOURCE TOGGLE
+// ══════════════════════════════════════════════════════════════
+let allSrcOn = true;
+function toggleSource(btn, brand){
+  if(brand==='all'){
+    allSrcOn = !allSrcOn;
+    activeSrcBrands = allSrcOn ? new Set(CATALOG.map(p=>p.brand)) : new Set();
+    document.querySelectorAll('#source-bar .source-btn').forEach(b=>b.classList.toggle('on',allSrcOn));
+  } else {
+    if(activeSrcBrands.has(brand)) activeSrcBrands.delete(brand);
+    else activeSrcBrands.add(brand);
+    btn.classList.toggle('on', activeSrcBrands.has(brand));
+    const all = document.querySelector('#source-bar .source-btn');
+    all.classList.toggle('on', activeSrcBrands.size === new Set(CATALOG.map(p=>p.brand)).size);
+  }
+  updateSourceCounts();
+}
+function updateSourceCounts(){
+  const brands = [...new Set(CATALOG.map(p=>p.brand))];
+  const totEl = document.getElementById('sc-all');
+  if(totEl) totEl.textContent = CATALOG.filter(p=>activeSrcBrands.has(p.brand)).length;
+  brands.forEach(b=>{
+    const el = document.getElementById('sc-'+b);
+    if(el) el.textContent = CATALOG.filter(p=>p.brand===b).length;
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LIVE API ATTEMPT
+// ══════════════════════════════════════════════════════════════
+function tryLiveApi(){
+  toast('Backend API deneniyor: http://localhost:8000/api/products …');
+  fetch('http://localhost:8000/api/products', {signal: AbortSignal.timeout(3000)})
+    .then(r=>r.json())
+    .then(data=>{
+      if(data.products && data.products.length){
+        toast(`API bağlandı — ${data.products.length} ürün yüklendi`);
+        document.getElementById('api-status').textContent='● Canlı API';
+        document.getElementById('api-status').classList.add('live');
+      }
+    })
+    .catch(()=>toast('Backend çalışmıyor — yerel katalog kullanılıyor.\nPython: uvicorn scraper:app --reload'));
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════════════════════════
+function runSearch(mode){
+  let rgb, srcId=null;
+
+  if(mode==='hex'){
+    const h=document.getElementById('hexin').value.trim();
+    if(!/^#[0-9a-fA-F]{6}$/.test(h)){toast('Geçerli HEX girin (#RRGGBB)');return}
+    rgb=h2r(h); fMat=document.getElementById('mat-hex').value;
+  } else if(mode==='rgb'){
+    const r=+document.getElementById('rin').value,g=+document.getElementById('gin').value,b=+document.getElementById('bin').value;
+    if([r,g,b].some(v=>isNaN(v)||v<0||v>255)){toast('0–255 arasında değer girin');return}
+    rgb=[r,g,b]; fMat=document.getElementById('mat-rgb').value;
+  } else if(mode==='image'){
+    if(!imgBaseRgb){toast('Önce bir fotoğraf yükleyin');return}
+    rgb=imgBaseRgb; fMat='';
+  } else if(mode==='brand'){
+    const pid=parseInt(document.getElementById('model-sel').value);
+    if(!pid){toast('Marka ve model seçin');return}
+    const src=CATALOG.find(p=>p.id===pid);
+    if(!src){toast('Ürün bulunamadı');return}
+    srcId=pid; rgb=h2r(src.base); fMat=document.getElementById('mat-brand').value;
+  }
+
+  // filter/sort state reset
+  fSp=''; fTone=''; curSort='combined';
+  document.querySelectorAll('.chip').forEach(c=>{
+    const isFirst = c===c.parentElement.querySelector('.chip');
+    c.classList.toggle('on', isFirst);
+  });
+  document.querySelectorAll('.sort-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+
+  document.getElementById('results-card').style.display='block';
+  document.getElementById('res-grid').innerHTML=`<div class="empty" style="grid-column:1/-1"><span class="spinner"></span>CIEDE2000 hesaplanıyor…</div>`;
+  document.getElementById('seller-panel').style.display='none';
+
+  setTimeout(()=>{
+    const pool = CATALOG.filter(p=>
+      activeSrcBrands.has(p.brand) &&
+      (!fMat||p.material===fMat)
+    );
+    allResults = pool.map(p=>{
+      const de=woodDE(rgb,p);
+      return{...p, de:Math.round(de*100)/100, colorPct:dePct(de,80), combinedPct:dePct(de,80)};
+    }).sort((a,b)=>b.combinedPct-a.combinedPct);
+
+    if(srcId) allResults=allResults.filter(r=>r.id!==srcId);
+    renderResults(allResults);
+    document.getElementById('results-card').scrollIntoView({behavior:'smooth',block:'start'});
+  },200);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════
+const specE={meşe:'🌳',ceviz:'🟤',kiraz:'🍒',akçaağaç:'🍁',gürgen:'🪵',kavak:'⬜'};
+function wg(base,grain){
+  return`linear-gradient(160deg,${base} 0%,${base} 25%,${grain} 45%,${base} 65%,${base} 100%)`;
+}
+
+function renderResults(data){
+  const grid=document.getElementById('res-grid');
+  document.getElementById('res-count').textContent=`${data.length} ürün`;
+  if(!data.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1">Eşleşen ürün bulunamadı.</div>';
+    return;
+  }
+  grid.innerHTML=data.slice(0,24).map(p=>{
+    let bc='lo',bt='Düşük';
+    if(p.combinedPct>=82){bc='hi';bt='Yüksek'}
+    else if(p.combinedPct>=62){bc='mi';bt='Orta'}
+    const matL=p.material==='suntalam'?'Suntalam':'MDF';
+    const deBarW=Math.min(p.de,80)/80*100;
+    return`<div class="result-card" id="rc-${p.id}" onclick="selectProd(${p.id})">
+      <div class="wood-thumb" style="background:${wg(p.base,p.grain)}">
+        <div class="grain-overlay"></div>
+        <div class="brand-ribbon">${p.brand}</div>
+      </div>
+      <div class="rc-body">
+        <span class="match-badge ${bc}">%${p.combinedPct} ${bt}</span>
+        <div class="rc-brand">${matL} · ${p.surface}</div>
+        <div class="rc-name">${p.name}</div>
+        <div class="rc-meta">${specE[p.species]||''}  ${p.species} · ${p.tone} · ${p.code}</div>
+        <div class="hex-row">
+          <div class="mini-sw" style="background:${p.base}"></div>
+          <span class="hex-txt">${p.base}</span>
+          <div class="mini-sw" style="background:${p.grain};margin-left:3px"></div>
+          <span class="hex-txt">${p.grain}</span>
+        </div>
+        <div class="bar-group">
+          <div class="bar-row"><span class="bar-lbl">Renk</span><div class="bar-track"><div class="bar-fill" style="width:${p.colorPct}%;background:#d4a756"></div></div><span class="bar-val">${p.colorPct}%</span></div>
+          <div class="bar-row"><span class="bar-lbl">ΔE</span><div class="bar-track"><div class="bar-fill" style="width:${deBarW}%;background:#ef4444"></div></div><span class="bar-val">${p.de}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SELECT → SELLERS
+// ══════════════════════════════════════════════════════════════
+function selectProd(id){
+  document.querySelectorAll('.result-card').forEach(c=>c.classList.remove('selected'));
+  const rc=document.getElementById('rc-'+id);
+  if(rc) rc.classList.add('selected');
+  const p=allResults.find(x=>x.id===id)||CATALOG.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('sel-sw').style.background=wg(p.base,p.grain);
+  document.getElementById('sel-name').textContent=`${p.brand} ${p.code} — ${p.name}`;
+  document.getElementById('sel-sub').textContent=`${p.species} · ${p.tone} ton · ${p.surface} · %${p.combinedPct||'—'} benzerlik`;
+  document.getElementById('seller-panel').style.display='block';
+  renderSellers('');
+  setTimeout(()=>document.getElementById('seller-panel').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+
+function renderSellers(city){
+  const src=city?SELLERS.filter(s=>s.city===city):SELLERS;
+  document.getElementById('seller-list').innerHTML=
+    [...src].sort((a,b)=>(b.premium-a.premium)||(b.stars-a.stars)).map(s=>`
+      <div class="seller-row">
+        <div class="s-avatar">${s.e}</div>
+        <div class="s-info">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+            <span class="s-name">${s.name}</span>${s.premium?'<span class="prem">★ Premium</span>':''}
+          </div>
+          📞 ${s.phone} &nbsp;·&nbsp; ✉️ ${s.email}<br>
+          📍 ${s.dist}, ${s.city} &nbsp;
+          <span class="stars">${'★'.repeat(Math.round(s.stars))}${'☆'.repeat(5-Math.round(s.stars))}</span>
+          <span style="font-size:0.65rem;color:#3a2a14"> ${s.stars} (${s.reviews})</span>
+        </div>
+        <div class="s-btns">
+          <a class="s-btn" href="tel:${s.phone.replace(/\s/g,'')}">📞 Ara</a>
+          <a class="s-btn" href="mailto:${s.email}">✉️ Mail</a>
+        </div>
+      </div>`).join('');
+}
+function setCityF(el,city){
+  document.querySelectorAll('#seller-panel .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderSellers(city);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  FILTERS & SORT
+// ══════════════════════════════════════════════════════════════
+function setF(type,val,el){
+  const sel = type==='mat'?'.filter-bar:nth-of-type(1) .chip'
+            : type==='sp' ?'.chip.sp'
+            :               null;
+  if(sel) document.querySelectorAll(sel).forEach(c=>c.classList.remove('on'));
+  else { document.querySelectorAll('.filter-bar').forEach(fb=>{
+    if([...fb.querySelectorAll('.chip')].some(c=>c===el))
+      fb.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  }); }
+  el.classList.add('on');
+  if(type==='mat')  fMat=val;
+  else if(type==='sp') fSp=val;
+  else if(type==='tone') fTone=val;
+  applyFS();
+}
+function doSort(key,btn){
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); curSort=key; applyFS();
+}
+function applyFS(){
+  let data=allResults.filter(p=>
+    activeSrcBrands.has(p.brand)&&
+    (!fMat||p.material===fMat)&&
+    (!fSp||p.species===fSp)&&
+    (!fTone||p.tone===fTone)
+  );
+  if(curSort==='color') data=[...data].sort((a,b)=>b.colorPct-a.colorPct);
+  else if(curSort==='brand') data=[...data].sort((a,b)=>a.brand.localeCompare(b.brand));
+  else if(curSort==='de') data=[...data].sort((a,b)=>a.de-b.de);
+  else data=[...data].sort((a,b)=>b.combinedPct-a.combinedPct);
+  renderResults(data);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+updateSourceCounts();
+runSearch('hex');
+</script>
+</body>
+</html>

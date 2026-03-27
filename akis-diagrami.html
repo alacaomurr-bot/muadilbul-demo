@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>muadilbul.com - Sayfa Tasarım Akış Diagramı</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; padding: 30px 20px; }
+
+  h1 { text-align: center; font-size: 1.6rem; color: #38bdf8; margin-bottom: 6px; letter-spacing: 1px; }
+  .subtitle { text-align: center; font-size: 0.85rem; color: #64748b; margin-bottom: 40px; }
+
+  .section-title {
+    font-size: 1rem; font-weight: 700; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 2px;
+    margin: 40px 0 16px; padding-left: 12px;
+    border-left: 3px solid #38bdf8;
+  }
+
+  /* ── FLOWCHART ── */
+  .flow-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .flow-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .node {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-width: 160px;
+    max-width: 220px;
+    text-align: center;
+    position: relative;
+    flex: 1;
+  }
+  .node.primary   { border-color: #38bdf8; background: #0f3054; }
+  .node.success   { border-color: #22c55e; background: #052e16; }
+  .node.warning   { border-color: #f59e0b; background: #2d1b00; }
+  .node.purple    { border-color: #a78bfa; background: #1e1040; }
+  .node.pink      { border-color: #f472b6; background: #2d0a20; }
+  .node.wide      { max-width: 420px; min-width: 320px; }
+  .node.full      { max-width: 860px; min-width: 600px; }
+
+  .node-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .node-title { font-size: 0.9rem; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .node-desc  { font-size: 0.75rem; color: #94a3b8; line-height: 1.4; }
+  .node-badge {
+    display: inline-block; font-size: 0.65rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    background: #38bdf820; color: #38bdf8; border: 1px solid #38bdf840;
+  }
+  .node.success .node-badge { background: #22c55e20; color: #22c55e; border-color: #22c55e40; }
+  .node.warning .node-badge { background: #f59e0b20; color: #f59e0b; border-color: #f59e0b40; }
+  .node.purple  .node-badge { background: #a78bfa20; color: #a78bfa; border-color: #a78bfa40; }
+  .node.pink    .node-badge { background: #f472b620; color: #f472b6; border-color: #f472b640; }
+
+  .arrow-down {
+    width: 2px; height: 32px; background: #334155;
+    position: relative; margin: 0 auto;
+  }
+  .arrow-down::after {
+    content: ''; position: absolute; bottom: -6px; left: -5px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid #334155;
+  }
+  .arrow-down.blue { background: #38bdf8; }
+  .arrow-down.blue::after { border-top-color: #38bdf8; }
+  .arrow-down.green { background: #22c55e; }
+  .arrow-down.green::after { border-top-color: #22c55e; }
+
+  .arrow-label {
+    font-size: 0.68rem; color: #64748b; text-align: center;
+    margin: -8px 0 4px; padding: 0 8px;
+    background: #0f172a; display: inline-block; border-radius: 4px;
+  }
+
+  .fork-line {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; width: 100%; margin: 8px 0;
+  }
+  .fork-h-line { height: 2px; background: #334155; flex: 1; max-width: 120px; }
+  .fork-dot    { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
+
+  /* ── PAGE LAYOUT WIREFRAME ── */
+  .wireframe-section { margin-top: 20px; }
+  .wireframe {
+    background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+    overflow: hidden; max-width: 900px; margin: 0 auto;
+  }
+  .wf-browser-bar {
+    background: #0f172a; padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #334155;
+  }
+  .wf-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .wf-url {
+    flex: 1; background: #1e293b; border-radius: 4px;
+    padding: 3px 10px; font-size: 0.72rem; color: #64748b;
+    border: 1px solid #334155;
+  }
+  .wf-navbar {
+    background: #1e293b; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #334155;
+  }
+  .wf-logo { font-size: 1rem; font-weight: 800; color: #38bdf8; }
+  .wf-nav-links { display: flex; gap: 16px; }
+  .wf-nav-link { font-size: 0.75rem; color: #94a3b8; }
+  .wf-hero {
+    background: linear-gradient(135deg, #0f2a3f 0%, #1a0a2e 100%);
+    padding: 40px 24px; text-align: center;
+  }
+  .wf-hero-title { font-size: 1.3rem; font-weight: 800; color: #f1f5f9; margin-bottom: 8px; }
+  .wf-hero-sub   { font-size: 0.8rem; color: #94a3b8; margin-bottom: 24px; }
+  .wf-search-row {
+    display: flex; gap: 8px; max-width: 640px; margin: 0 auto;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .wf-search-box {
+    flex: 1; min-width: 200px; background: #1e293b; border: 2px solid #38bdf8;
+    border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; color: #94a3b8;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .wf-search-icon { color: #38bdf8; }
+  .wf-dropdown {
+    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+    padding: 10px 14px; font-size: 0.78rem; color: #94a3b8;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .wf-search-btn {
+    background: #38bdf8; color: #0f172a; font-weight: 700;
+    border-radius: 8px; padding: 10px 20px; font-size: 0.8rem;
+  }
+  .wf-upload-row {
+    display: flex; gap: 10px; max-width: 640px; margin: 12px auto 0;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .wf-upload-btn {
+    background: #1e293b; border: 1px dashed #475569; border-radius: 8px;
+    padding: 8px 16px; font-size: 0.73rem; color: #64748b;
+  }
+  .wf-section { padding: 24px 20px; border-top: 1px solid #334155; }
+  .wf-section-label {
+    font-size: 0.72rem; font-weight: 700; color: #64748b;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px;
+  }
+  .wf-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+  .wf-card {
+    background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+    padding: 12px; flex: 1; min-width: 140px;
+  }
+  .wf-card-thumb {
+    height: 60px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .wf-card-info { font-size: 0.7rem; color: #94a3b8; line-height: 1.6; }
+  .wf-match-badge {
+    display: inline-block; font-size: 0.68rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: #22c55e20; color: #22c55e; border: 1px solid #22c55e40;
+    margin-bottom: 4px;
+  }
+  .wf-map-placeholder {
+    background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+    height: 120px; display: flex; align-items: center; justify-content: center;
+    color: #334155; font-size: 0.8rem;
+  }
+  .wf-seller-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .wf-seller-row {
+    background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .wf-seller-avatar {
+    width: 36px; height: 36px; border-radius: 6px; background: #1e293b;
+    flex-shrink: 0;
+  }
+  .wf-seller-info { flex: 1; font-size: 0.72rem; color: #94a3b8; line-height: 1.5; }
+  .wf-seller-name { font-weight: 700; color: #f1f5f9; font-size: 0.8rem; }
+  .wf-premium-badge {
+    font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: #f59e0b20; color: #f59e0b; border: 1px solid #f59e0b40;
+  }
+  .wf-stars { color: #f59e0b; font-size: 0.7rem; }
+  .wf-footer {
+    background: #0f172a; border-top: 1px solid #334155;
+    padding: 16px 20px; display: flex; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .wf-footer-col { font-size: 0.72rem; color: #475569; line-height: 1.8; }
+  .wf-footer-title { font-weight: 700; color: #64748b; margin-bottom: 4px; }
+
+  /* ── REVENUE MODEL ── */
+  .revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; max-width: 900px; margin: 0 auto;
+  }
+  .revenue-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+    padding: 16px;
+  }
+  .revenue-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .revenue-title { font-size: 0.85rem; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .revenue-desc  { font-size: 0.72rem; color: #64748b; line-height: 1.5; }
+
+  /* ── TECH STACK ── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px; max-width: 900px; margin: 0 auto;
+  }
+  .tech-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .tech-icon { font-size: 1.2rem; }
+  .tech-info { }
+  .tech-name { font-size: 0.78rem; font-weight: 700; color: #f1f5f9; }
+  .tech-role { font-size: 0.67rem; color: #64748b; }
+
+  @media (max-width: 600px) {
+    .flow-row { flex-direction: column; align-items: center; }
+    .node { max-width: 90%; min-width: 90%; }
+    .wf-search-row, .wf-upload-row { flex-direction: column; align-items: stretch; }
+    .wf-cards { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<h1>muadilbul.com</h1>
+<p class="subtitle">Sayfa Tasarım &amp; Akış Diagramı &nbsp;|&nbsp; Suntalam / MDF Laminat Renk Muadil Bulma Platformu</p>
+
+<!-- ═══════════════════════════════════════════════ FLOW ═══ -->
+<p class="section-title">Kullanıcı Akış Algoritması</p>
+
+<div class="flow-wrapper">
+
+  <!-- ADIM 1 -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node primary wide">
+        <div class="node-badge">ADIM 1</div>
+        <div class="node-icon">🏠</div>
+        <div class="node-title">Kullanıcı Ana Sayfaya Girer</div>
+        <div class="node-desc">Giriş yapılmış / anonim kullanıcı ana sayfayı açar</div>
+      </div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 2 – 3 SEÇENEK -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node purple">
+        <div class="node-badge">GİRİŞ A</div>
+        <div class="node-icon">📷</div>
+        <div class="node-title">Fotoğraf Yükle</div>
+        <div class="node-desc">Ürün görseli veya yüzey fotoğrafı</div>
+      </div>
+      <div class="node primary">
+        <div class="node-badge">GİRİŞ B</div>
+        <div class="node-icon">#️⃣</div>
+        <div class="node-title">Renk Kodu Gir</div>
+        <div class="node-desc">HEX, RGB, Pantone, NCS</div>
+      </div>
+      <div class="node warning">
+        <div class="node-badge">GİRİŞ C</div>
+        <div class="node-icon">🏷️</div>
+        <div class="node-title">Marka / Model</div>
+        <div class="node-desc">Örn: Egger U999 ST2</div>
+      </div>
+    </div>
+    <div class="fork-line">
+      <div class="fork-h-line"></div>
+      <div class="fork-dot"></div>
+      <div class="fork-h-line"></div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 3 -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node primary">
+        <div class="node-badge">ADIM 2</div>
+        <div class="node-icon">🎛️</div>
+        <div class="node-title">Malzeme Türü Seç</div>
+        <div class="node-desc">Suntalam &nbsp;/&nbsp; MDF Laminat</div>
+      </div>
+      <div class="node primary">
+        <div class="node-badge">ADIM 3</div>
+        <div class="node-icon">📍</div>
+        <div class="node-title">Bölge Seç</div>
+        <div class="node-desc">Şehir veya ilçe, harita ile</div>
+      </div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 4 – RENK TANIMA -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node warning wide">
+        <div class="node-badge">ADIM 4 – Sistem</div>
+        <div class="node-icon">🔬</div>
+        <div class="node-title">Renk / Desen Tanıma Algoritması</div>
+        <div class="node-desc">
+          Fotoğraf → OpenCV / Pillow ile baskın renk çıkarımı<br>
+          Renk kodu → RGB/HEX normalizasyonu<br>
+          Desen → Histogram karşılaştırma &amp; özellik eşleme
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 5 – VERİTABANI -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node primary wide">
+        <div class="node-badge">ADIM 5 – Sistem</div>
+        <div class="node-icon">🗄️</div>
+        <div class="node-title">Veritabanında Karşılaştırma</div>
+        <div class="node-desc">
+          CIEDE2000 renk farkı metriği &bull; Euclidean mesafesi<br>
+          Tüm suntalam / MDF laminat ürünleriyle eşleştirme<br>
+          Benzerlik skoru hesaplama (%0–%100)
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 6 – SONUÇLAR -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node success wide">
+        <div class="node-badge">ADIM 6</div>
+        <div class="node-icon">✅</div>
+        <div class="node-title">En Yakın Alternatifler Listelenir</div>
+        <div class="node-desc">
+          Görsel kart &bull; Marka &bull; Renk kodu &bull; Benzerlik %<br>
+          Filtreleme: Fiyat, bölge, puan, kalınlık, doku
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down blue"></div>
+  </div>
+
+  <!-- ADIM 7 – SATICI -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node pink wide">
+        <div class="node-badge">ADIM 7</div>
+        <div class="node-icon">🏪</div>
+        <div class="node-title">Satıcı Bilgileri Gösterilir</div>
+        <div class="node-desc">
+          Bölgeye göre filtreli &bull; Harita üzerinde konum<br>
+          Telefon &bull; E-posta &bull; Web sitesi &bull; Kullanıcı puanı<br>
+          Premium satıcılar öncelikli sıralanır
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down green"></div>
+  </div>
+
+  <!-- ADIM 8 – BİTİŞ -->
+  <div class="flow-step">
+    <div class="flow-row">
+      <div class="node success">
+        <div class="node-icon">🎉</div>
+        <div class="node-title">İşlem Tamamlandı</div>
+        <div class="node-desc">Kullanıcı firma ile iletişime geçer</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ WIREFRAME ═══ -->
+<p class="section-title">Sayfa Arayüz Wireframe'i</p>
+<div class="wireframe-section">
+<div class="wireframe">
+
+  <!-- Browser bar -->
+  <div class="wf-browser-bar">
+    <div class="wf-dot" style="background:#ef4444"></div>
+    <div class="wf-dot" style="background:#f59e0b"></div>
+    <div class="wf-dot" style="background:#22c55e"></div>
+    <div class="wf-url">🔒 www.muadilbul.com</div>
+  </div>
+
+  <!-- Navbar -->
+  <div class="wf-navbar">
+    <div class="wf-logo">muadilbul<span style="color:#64748b">.com</span></div>
+    <div class="wf-nav-links">
+      <span class="wf-nav-link">Nasıl Çalışır</span>
+      <span class="wf-nav-link">Satıcılar</span>
+      <span class="wf-nav-link">Blog</span>
+      <span class="wf-nav-link" style="color:#38bdf8">Giriş Yap</span>
+    </div>
+  </div>
+
+  <!-- Hero / Search -->
+  <div class="wf-hero">
+    <div class="wf-hero-title">Suntalamın / MDF Laminatın Muadilini Anında Bul</div>
+    <div class="wf-hero-sub">Renk kodu gir, fotoğraf yükle veya marka-model yaz — en yakın alternatifleri saniyeler içinde listele</div>
+    <div class="wf-search-row">
+      <div class="wf-search-box">
+        <span class="wf-search-icon">🎨</span>
+        <span>Renk kodu, marka veya model ara...</span>
+      </div>
+      <div class="wf-dropdown">Suntalam ▾</div>
+      <div class="wf-dropdown">📍 Şehir ▾</div>
+      <div class="wf-search-btn">Ara</div>
+    </div>
+    <div class="wf-upload-row">
+      <div class="wf-upload-btn">📷 Fotoğraf Yükle</div>
+      <div class="wf-upload-btn"># HEX / RGB Gir</div>
+      <div class="wf-upload-btn">🏷️ Marka / Model</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="wf-section">
+    <div class="wf-section-label">En Yakın Alternatifler — filtrele: Benzerlik | Fiyat | Puan | Bölge</div>
+    <div class="wf-cards">
+      <div class="wf-card">
+        <div class="wf-card-thumb" style="background:linear-gradient(135deg,#c8a882,#b8916a)"></div>
+        <div class="wf-match-badge">%97 Benzerlik</div>
+        <div class="wf-card-info">
+          <strong style="color:#f1f5f9">Egger</strong><br>
+          U702 ST9 Bej<br>
+          18mm | Mat
+        </div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-card-thumb" style="background:linear-gradient(135deg,#c4a07a,#ad8b62)"></div>
+        <div class="wf-match-badge">%93 Benzerlik</div>
+        <div class="wf-card-info">
+          <strong style="color:#f1f5f9">Kastamonu</strong><br>
+          K025 Cappuccino<br>
+          18mm | Dokulu
+        </div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-card-thumb" style="background:linear-gradient(135deg,#be9870,#a87d55)"></div>
+        <div class="wf-match-badge" style="background:#f59e0b20;color:#f59e0b;border-color:#f59e0b40">%88 Benzerlik</div>
+        <div class="wf-card-info">
+          <strong style="color:#f1f5f9">Pfleiderer</strong><br>
+          R20040 Karamel<br>
+          16mm | Pürüzsüz
+        </div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-card-thumb" style="background:linear-gradient(135deg,#b89268,#a07850)"></div>
+        <div class="wf-match-badge" style="background:#f59e0b20;color:#f59e0b;border-color:#f59e0b40">%84 Benzerlik</div>
+        <div class="wf-card-info">
+          <strong style="color:#f1f5f9">Kronospan</strong><br>
+          K004 Sand<br>
+          18mm | Mat
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sellers -->
+  <div class="wf-section">
+    <div class="wf-section-label">Bu Ürünü Satan Firmalar — İstanbul &amp; çevresi</div>
+    <div class="wf-map-placeholder">🗺️ Harita — Google Maps / Leaflet entegrasyonu</div>
+    <div class="wf-seller-list">
+      <div class="wf-seller-row">
+        <div class="wf-seller-avatar" style="background:#1e3a5f;display:flex;align-items:center;justify-content:center;font-size:1rem">🏢</div>
+        <div class="wf-seller-info">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="wf-seller-name">Ahmet Levha Ltd. Şti.</span>
+            <span class="wf-premium-badge">★ Premium</span>
+          </div>
+          📞 0212 555 00 11 &nbsp;|&nbsp; ✉️ info@ahmetlevha.com &nbsp;|&nbsp; 📍 Bağcılar, İstanbul<br>
+          <span class="wf-stars">★★★★★</span> <span style="font-size:0.68rem;color:#64748b">4.8 (142 yorum)</span>
+        </div>
+      </div>
+      <div class="wf-seller-row">
+        <div class="wf-seller-avatar" style="background:#1a2e1a;display:flex;align-items:center;justify-content:center;font-size:1rem">🏪</div>
+        <div class="wf-seller-info">
+          <div class="wf-seller-name">Mobilya Malzeme A.Ş.</div>
+          📞 0216 333 44 55 &nbsp;|&nbsp; ✉️ satis@mobilyamalzeme.com &nbsp;|&nbsp; 📍 Ümraniye, İstanbul<br>
+          <span class="wf-stars">★★★★☆</span> <span style="font-size:0.68rem;color:#64748b">4.3 (89 yorum)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="wf-footer">
+    <div class="wf-footer-col">
+      <div class="wf-footer-title">muadilbul.com</div>
+      Suntalam ve MDF laminat<br>renk muadil bulma platformu
+    </div>
+    <div class="wf-footer-col">
+      <div class="wf-footer-title">Hizmetler</div>
+      Renk Karşılaştırma<br>Satıcı Rehberi<br>Blog
+    </div>
+    <div class="wf-footer-col">
+      <div class="wf-footer-title">Firmalar İçin</div>
+      Premium Üyelik<br>Reklam Ver<br>Veri Raporları
+    </div>
+    <div class="wf-footer-col">
+      <div class="wf-footer-title">İletişim</div>
+      info@muadilbul.com<br>TR | EN
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ REVENUE ═══ -->
+<p class="section-title">Gelir Modeli</p>
+<div class="revenue-grid">
+  <div class="revenue-card">
+    <div class="revenue-icon">📢</div>
+    <div class="revenue-title">Firma Reklamları</div>
+    <div class="revenue-desc">Arama sonuçlarında öncelikli görünme, banner &amp; sponsorlu ürün alanları</div>
+  </div>
+  <div class="revenue-card">
+    <div class="revenue-icon">⭐</div>
+    <div class="revenue-title">Premium Üyelik</div>
+    <div class="revenue-desc">Aylık / yıllık abonelik; öncelikli sıralama, zengin profil, kampanya alanı</div>
+  </div>
+  <div class="revenue-card">
+    <div class="revenue-icon">💸</div>
+    <div class="revenue-title">Yönlendirme Komisyonu</div>
+    <div class="revenue-desc">Platform üzerinden gerçekleşen satışlardan küçük komisyon payı</div>
+  </div>
+  <div class="revenue-card">
+    <div class="revenue-icon">📊</div>
+    <div class="revenue-title">Veri &amp; Analiz Raporları</div>
+    <div class="revenue-desc">Pazar trendi, bölgesel talep ve arama alışkanlığı raporları</div>
+  </div>
+  <div class="revenue-card">
+    <div class="revenue-icon">🛒</div>
+    <div class="revenue-title">E-ticaret Modülü</div>
+    <div class="revenue-desc">İleri aşamada doğrudan satın alma; platform üzerinden sipariş</div>
+  </div>
+  <div class="revenue-card">
+    <div class="revenue-icon">🤝</div>
+    <div class="revenue-title">Sponsorluk &amp; İş Birlikleri</div>
+    <div class="revenue-desc">Sektörel fuarlar, büyük marka anlaşmaları, özel kampanyalar</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TECH STACK ═══ -->
+<p class="section-title">Önerilen Teknoloji Yığını</p>
+<div class="tech-grid">
+  <div class="tech-card">
+    <div class="tech-icon">⚛️</div>
+    <div class="tech-info">
+      <div class="tech-name">React + Vite</div>
+      <div class="tech-role">Frontend SPA</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">🎨</div>
+    <div class="tech-info">
+      <div class="tech-name">Tailwind CSS</div>
+      <div class="tech-role">UI Styling</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">🐍</div>
+    <div class="tech-info">
+      <div class="tech-name">FastAPI (Python)</div>
+      <div class="tech-role">Backend API</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">🔬</div>
+    <div class="tech-info">
+      <div class="tech-name">OpenCV + Pillow</div>
+      <div class="tech-role">Renk / Desen Tanıma</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">🗄️</div>
+    <div class="tech-info">
+      <div class="tech-name">PostgreSQL + PostGIS</div>
+      <div class="tech-role">Veritabanı &amp; Coğrafi Sorgular</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">🗺️</div>
+    <div class="tech-info">
+      <div class="tech-name">Leaflet.js</div>
+      <div class="tech-role">Harita &amp; Konum</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">☁️</div>
+    <div class="tech-info">
+      <div class="tech-name">AWS S3 / Cloudflare</div>
+      <div class="tech-role">Görsel Depolama &amp; CDN</div>
+    </div>
+  </div>
+  <div class="tech-card">
+    <div class="tech-icon">📱</div>
+    <div class="tech-info">
+      <div class="tech-name">Responsive / PWA</div>
+      <div class="tech-role">Mobil Uyumluluk</div>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center;font-size:0.7rem;color:#334155;margin-top:40px;padding-bottom:10px">
+  muadilbul.com &nbsp;&bull;&nbsp; Sayfa Tasarım Akış Diagramı &nbsp;&bull;&nbsp; 2026
+</p>
+
+</body>
+</html>
